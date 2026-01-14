@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Reading: The Park</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --main-bg: #e8f8ff;
+            --border-color: #4cc9f0;
+            --btn-color: #f72585;
+            --highlight: #4361ee;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: transparent;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 45px;
+            border: 8px solid var(--border-color);
+            box-shadow: 0 12px 0 #caf0f8;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #4361ee;
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+
+        /* PLAY BUTTON AT THE TOP */
+        .play-btn {
+            background-color: var(--btn-color);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 24px;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b5179e;
+            transition: 0.1s;
+            margin-bottom: 25px;
+        }
+
+        .play-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b5179e;
+        }
+
+        #reading-box {
+            font-size: 26px;
+            line-height: 2;
+            color: #2b2d42;
+            background: #f1faee;
+            padding: 25px;
+            border-radius: 25px;
+            border: 2px dashed var(--border-color);
+            text-align: left;
+        }
+
+        /* WORD HIGHLIGHTING */
+        .word {
+            display: inline-block;
+            padding: 0 5px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .active {
+            background-color: var(--highlight);
+            color: white !important;
+            transform: scale(1.25);
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Nature Adventure! 🌳</h1>
+    
+    <button class="play-btn" onclick="speakNow()">▶ PLAY STORY</button>
+
+    <div id="reading-box"></div>
+</div>
+
+<script>
+    // New Paragraph about Nature/Animals
+    const myParagraph = "I see a big green park. Look at the small brown dog. He is running on the grass. A yellow bird is in the tree. It is a beautiful and sunny day. I am very happy to play here.";
+
+    const box = document.getElementById('reading-box');
+    const wordsArray = myParagraph.split(" ");
+    
+    // Create individual spans for word tracking
+    box.innerHTML = wordsArray.map((word, index) => 
+        `<span class="word" id="word-${index}">${word}</span>`
+    ).join(" ");
+
+    function speakNow() {
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(myParagraph);
+        
+        // --- SPEECH SETTINGS ---
+        speech.rate = 0.4;  // Very slow for beginners
+        speech.pitch = 1.2; // Friendly tone
+
+        // Pick Female Voice
+        const allVoices = window.speechSynthesis.getVoices();
+        const female = allVoices.find(v => v.name.includes('Female') || v.name.includes('Google US English') || v.name.includes('Samantha') || v.name.includes('Zira'));
+        if (female) speech.voice = female;
+
+        // --- THE HIGHLIGHTER LOGIC ---
+        speech.onboundary = function(event) {
+            if (event.name === 'word') {
+                const charIndex = event.charIndex;
+                const textProcessed = myParagraph.substring(0, charIndex);
+                const wordIndex = textProcessed.trim() === "" ? 0 : textProcessed.trim().split(/\s+/).length;
+
+                // Remove previous active styles
+                document.querySelectorAll('.word').forEach(w => w.classList.remove('active'));
+
+                // Apply active style to current word
+                const activeWord = document.getElementById(`word-${wordIndex}`);
+                if (activeWord) {
+                    activeWord.classList.add('active');
+                }
+            }
+        };
+
+        // Reset when the reading is over
+        speech.onend = () => {
+            document.querySelectorAll('.word').forEach(w => w.classList.remove('active'));
+        };
+
+        window.speechSynthesis.speak(speech);
+    }
+
+    // Helps browser load voices correctly
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+</script>
+
+</body>
+</html>
